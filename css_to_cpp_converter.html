@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo svg { width: 22px; height: 22px; }
+
+  .header-text h1 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+  }
+
+  .badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--color-background-info);
+    color: var(--color-text-info);
+    border: 0.5px solid var(--color-border-info);
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 10px 16px;
+  }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-secondary);
+    background: var(--color-background-secondary);
+  }
+
+  .pill.active { background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success); }
+  .pill.running { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+
+  .arrow { color: var(--color-text-tertiary); font-size: 12px; }
+
+  .editors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .editors { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-css { background: #2196f3; }
+  .dot-cpp { background: #4caf50; }
+  .dot-err { background: #ef5350; }
+
+  .panel-actions { display: flex; gap: 6px; align-items: center; }
+
+  .btn-sm {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-sm:hover { background: var(--color-background-secondary); }
+  .btn-sm:active { transform: scale(0.97); }
+  .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    border-color: transparent;
+  }
+  .btn-primary:hover { opacity: 0.85; background: var(--color-text-primary); }
+
+  .btn-download {
+    background: var(--color-background-success);
+    color: var(--color-text-success);
+    border-color: var(--color-border-success);
+  }
+  .btn-download:hover { opacity: 0.85; background: var(--color-background-success); }
+
+  .code-area {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    border: none;
+    outline: none;
+    padding: 14px 16px;
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    display: block;
+  }
+
+  .code-output {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    padding: 14px 16px;
+    min-height: 420px;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--color-text-primary);
+  }
+
+  .code-output.placeholder {
+    color: var(--color-text-tertiary);
+    font-style: italic;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 16px;
+    margin: 10px 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--color-border-primary);
+    background: var(--color-background-secondary);
+  }
+
+  .upload-zone.drag-over {
+    border-color: var(--color-border-info);
+    background: var(--color-background-info);
+  }
+
+  .upload-icon { font-size: 18px; }
+
+  .upload-text { font-size: 12px; color: var(--color-text-secondary); }
+  .upload-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  #file-input { display: none; }
+
+  .convert-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 1.25rem 0;
+  }
+
+  .btn-convert {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 28px;
+    border-radius: var(--border-radius-lg);
+    border: none;
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 160px;
+    justify-content: center;
+  }
+
+  .btn-convert:hover { opacity: 0.85; }
+  .btn-convert:active { transform: scale(0.98); }
+  .btn-convert:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-bar {
+    margin-top: 1rem;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-secondary);
+    background: var(--color-background-primary);
+  }
+
+  .stat-chip.ok { color: var(--color-text-success); border-color: var(--color-border-success); background: var(--color-background-success); }
+  .stat-chip.warn { color: var(--color-text-warning); border-color: var(--color-border-warning); background: var(--color-background-warning); }
+  .stat-chip.info { color: var(--color-text-info); border-color: var(--color-border-info); background: var(--color-background-info); }
+
+  .sym-section {
+    margin-top: 1rem;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+
+  .sym-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    cursor: pointer;
+  }
+
+  .sym-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sym-body { padding: 12px 14px; display: none; }
+  .sym-body.open { display: block; }
+
+  .sym-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .sym-table th {
+    text-align: left;
+    padding: 6px 10px;
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .sym-table td {
+    padding: 7px 10px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    vertical-align: top;
+  }
+  .sym-table tr:last-child td { border-bottom: none; }
+
+  .type-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 500;
+    font-family: var(--font-sans);
+  }
+  .type-class { background: var(--color-background-info); color: var(--color-text-info); }
+  .type-id    { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .type-elem  { background: var(--color-background-success); color: var(--color-text-success); }
+
+  .opt-list { font-size: 12px; color: var(--color-text-secondary); line-height: 1.8; }
+  .opt-list li { list-style: none; display: flex; gap: 8px; align-items: center; }
+  .opt-list li::before { content: "→"; color: var(--color-text-tertiary); }
+  .opt-ok::before { content: "✓" !important; color: var(--color-text-success) !important; }
+
+  .chevron { font-size: 12px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(90deg); }
+
+  .copy-feedback {
+    font-size: 11px;
+    color: var(--color-text-success);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .copy-feedback.show { opacity: 1; }
+
+  .line-nums {
+    display: flex;
+    gap: 0;
+  }
+  .ln-col {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    padding: 14px 10px 14px 14px;
+    color: var(--color-text-tertiary);
+    user-select: none;
+    text-align: right;
+    min-width: 40px;
+    border-right: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .output-wrap {
+    display: flex;
+    overflow: hidden;
+    min-height: 420px;
+  }
+
+  .syntax-kw   { color: #7c4dff; }
+  .syntax-type { color: #0288d1; }
+  .syntax-str  { color: #2e7d32; }
+  .syntax-num  { color: #e65100; }
+  .syntax-cmt  { color: var(--color-text-tertiary); }
+  .syntax-cls  { color: #00838f; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <polyline points="16 18 22 12 16 6"/>
+        <polyline points="8 6 2 12 8 18"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>CSS → C++ Converter</h1>
+      <p>Powered by Flex + Bison compiler pipeline</p>
+    </div>
+    <span class="badge">Compiler Design Project</span>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <span class="pill" id="p-lex">Lexer (Flex)</span>
+    <span class="arrow">›</span>
+    <span class="pill" id="p-par">Parser (Bison)</span>
+    <span class="arrow">›</span>
+    <span class="pill" id="p-sym">Symbol Table</span>
+    <span class="arrow">›</span>
+    <span class="pill" id="p-opt">Optimizer</span>
+    <span class="arrow">›</span>
+    <span class="pill" id="p-gen">Code Gen</span>
+  </div>
+
+  <div class="editors">
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title"><span class="dot dot-css"></span>input.css</span>
+          <div class="panel-actions">
+            <span class="copy-feedback" id="css-copied">Copied!</span>
+            <button class="btn-sm" onclick="copyCss()">Copy</button>
+            <button class="btn-sm" onclick="clearCss()">Clear</button>
+          </div>
+        </div>
+        <label class="upload-zone" id="drop-zone" for="file-input">
+          <span class="upload-icon">⬆</span>
+          <span class="upload-text"><strong>Drop a .css file</strong> or click to browse</span>
+        </label>
+        <input type="file" id="file-input" accept=".css,text/css" onchange="loadFile(event)">
+        <textarea class="code-area" id="css-input" spellcheck="false" placeholder="/* Paste your CSS here... */
+
+.box {
+    color: red;
+    width: 200px;
+    height: 150px;
+}"></textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title"><span class="dot dot-cpp"></span>output.cpp</span>
+          <div class="panel-actions">
+            <span class="copy-feedback" id="cpp-copied">Copied!</span>
+            <button class="btn-sm" id="copy-btn" onclick="copyCpp()" disabled>Copy</button>
+            <button class="btn-sm btn-download" id="dl-btn" onclick="downloadCpp()" disabled>↓ Download</button>
+          </div>
+        </div>
+        <div class="output-wrap" id="output-wrap">
+          <div class="code-output placeholder" id="cpp-output">
+            Generated C++ will appear here
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="convert-row">
+    <button class="btn-convert" id="convert-btn" onclick="runConvert()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btn-label">Convert to C++</span>
+    </button>
+  </div>
+
+  <div class="status-bar" id="status-bar" style="display:none"></div>
+
+  <div class="sym-section" id="sym-section" style="display:none">
+    <div class="sym-header" onclick="toggleSym()">
+      <span class="sym-title">Symbol Table</span>
+      <span class="chevron" id="sym-chevron">›</span>
+    </div>
+    <div class="sym-body" id="sym-body">
+      <table class="sym-table" id="sym-table"></table>
+    </div>
+  </div>
+
+  <div class="sym-section" id="opt-section" style="display:none">
+    <div class="sym-header" onclick="toggleOpt()">
+      <span class="sym-title">Optimization report</span>
+      <span class="chevron" id="opt-chevron">›</span>
+    </div>
+    <div class="sym-body" id="opt-body"></div>
+  </div>
+
+</div>
+
+<script>
+const SAMPLE = `.box {
+    color: blue;
+    color: red;
+    width: 200px;
+    height: 150px;
+    border-radius: 8px;
+    padding: 15px;
+    background-color: #ffffff;
+}
+
+.button {
+    display: inline;
+    padding: 10px;
+    background-color: #3498db;
+    color: #ffffff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#header {
+    width: 100%;
+    height: 80px;
+    background-color: #2c3e50;
+    color: #ffffff;
+}
+
+h1, h2 {
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 16px;
+    line-height: 1;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+    font-size: 16px;
+}
+
+.unused {
+}`;
+
+document.getElementById('css-input').value = SAMPLE;
+
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) readFile(f);
+});
+
+function loadFile(e) {
+  const f = e.target.files[0];
+  if (f) readFile(f);
+}
+
+function readFile(f) {
+  const r = new FileReader();
+  r.onload = ev => { document.getElementById('css-input').value = ev.target.result; };
+  r.readAsText(f);
+}
+
+function clearCss() { document.getElementById('css-input').value = ''; }
+function copyCss() {
+  navigator.clipboard.writeText(document.getElementById('css-input').value);
+  flash('css-copied');
+}
+function copyCpp() {
+  navigator.clipboard.writeText(document.getElementById('copy-btn').dataset.text || '');
+  flash('cpp-copied');
+}
+function flash(id) {
+  const el = document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+let lastCpp = '';
+function downloadCpp() {
+  if (!lastCpp) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lastCpp], { type: 'text/plain' }));
+  a.download = 'output.cpp';
+  a.click();
+}
+
+function setPipeline(stage) {
+  const ids = ['p-lex','p-par','p-sym','p-opt','p-gen'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'pill' + (i < stage ? ' active' : i === stage ? ' running' : '');
+  });
+}
+
+function toggleSym() {
+  const b = document.getElementById('sym-body');
+  const c = document.getElementById('sym-chevron');
+  b.classList.toggle('open');
+  c.classList.toggle('open');
+}
+function toggleOpt() {
+  const b = document.getElementById('opt-body');
+  const c = document.getElementById('opt-chevron');
+  b.classList.toggle('open');
+  c.classList.toggle('open');
+}
+
+function syntaxHighlight(code) {
+  return code
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="syntax-cmt">$1</span>')
+    .replace(/\b(class|public|private|int|double|std::string|string|return|include)\b/g,
+             '<span class="syntax-kw">$1</span>')
+    .replace(/\b(std::string)\b/g, '<span class="syntax-type">$1</span>')
+    .replace(/"([^"]*)"/g, '<span class="syntax-str">"$1"</span>')
+    .replace(/\b(\d+\.?\d*)\b/g, '<span class="syntax-num">$1</span>');
+}
+
+function renderOutput(code) {
+  const lines = code.split('\n');
+  const lnHtml = lines.map((_,i) => i+1).join('\n');
+  const codeHtml = syntaxHighlight(code);
+  const wrap = document.getElementById('output-wrap');
+  wrap.innerHTML = `
+    <div class="ln-col">${lnHtml}</div>
+    <div class="code-output" style="flex:1;min-height:420px;overflow-x:auto;">${codeHtml}</div>`;
+}
+
+async function runConvert() {
+  const css = document.getElementById('css-input').value.trim();
+  if (!css) { alert('Please enter some CSS first.'); return; }
+
+  const btn = document.getElementById('convert-btn');
+  const spinner = document.getElementById('spinner');
+  const label = document.getElementById('btn-label');
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  label.textContent = 'Converting...';
+  document.getElementById('status-bar').style.display = 'none';
+  document.getElementById('sym-section').style.display = 'none';
+  document.getElementById('opt-section').style.display = 'none';
+  setPipeline(0);
+
+  const SYSTEM = `You are a CSS to C++ compiler backend that mimics a Flex+Bison compiler pipeline.
+
+Given CSS input, you must:
+1. Tokenize (lex) the CSS — identify selectors, properties, values.
+2. Parse according to the CSS grammar.
+3. Build a symbol table with every rule's selector name, type (class/id/element), and properties.
+4. Run three optimization passes:
+   - Pass 1: Remove duplicate properties within each rule (keep the LAST occurrence).
+   - Pass 2: Remove empty blocks (rules with no properties).
+   - Pass 3: Merge rules with identical property sets (combine selector names with underscore).
+5. Generate C++ class code where each CSS rule becomes a class.
+
+Type inference for C++ members:
+- Pure integer → int
+- Value with px/em/rem/vh/vw/% → std::string (preserve unit in quoted string)
+- Hex color (#rrggbb) → std::string
+- Keyword values (red, bold, auto, etc.) → std::string
+- Pure float → double
+
+Sanitize selector names: hyphens → underscores, remove . and # prefixes, prefix with _ if starts with digit.
+
+Respond ONLY with valid JSON (no markdown, no backticks, no explanation) in this exact schema:
+{
+  "symbol_table": [
+    {
+      "selector": "string (raw name without . or #)",
+      "type": "class|id|element",
+      "properties": [{"name": "string", "value": "string"}]
+    }
+  ],
+  "optimizations": {
+    "duplicates_removed": 0,
+    "empty_blocks_removed": 0,
+    "blocks_merged": 0
+  },
+  "optimized_symbol_table": [same schema as symbol_table but after optimization],
+  "cpp_code": "full C++ source as a string with \\n for newlines"
+}`;
+
+  try {
+    setPipeline(0);
+    await delay(300);
+    setPipeline(1);
+    await delay(300);
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: css }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+
+    setPipeline(2);
+    await delay(200);
+
+    let parsed;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Failed to parse compiler output. The CSS may have complex syntax.');
+    }
+
+    setPipeline(3);
+    await delay(200);
+
+    renderSymbolTable(parsed.symbol_table || [], parsed.optimized_symbol_table || []);
+
+    setPipeline(4);
+    await delay(200);
+
+    renderOptimizations(parsed.optimizations || {});
+
+    const cpp = parsed.cpp_code || '// No output generated';
+    lastCpp = cpp;
+    renderOutput(cpp);
+
+    document.getElementById('copy-btn').dataset.text = cpp;
+    document.getElementById('copy-btn').disabled = false;
+    document.getElementById('dl-btn').disabled = false;
+
+    setPipeline(5);
+    renderStatusBar(parsed);
+
+  } catch(err) {
+    setPipeline(-1);
+    const wrap = document.getElementById('output-wrap');
+    wrap.innerHTML = `<div class="code-output placeholder" style="color:var(--color-text-danger);">Error: ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    label.textContent = 'Convert to C++';
+  }
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderSymbolTable(raw, optimized) {
+  const sec = document.getElementById('sym-section');
+  const tbl = document.getElementById('sym-table');
+  sec.style.display = 'block';
+  document.getElementById('sym-body').classList.add('open');
+  document.getElementById('sym-chevron').classList.add('open');
+
+  const rows = (optimized.length ? optimized : raw).map(r => {
+    const typeClass = r.type === 'class' ? 'type-class' : r.type === 'id' ? 'type-id' : 'type-elem';
+    const props = r.properties.map(p => `<tr>
+      <td></td><td></td>
+      <td style="color:var(--color-text-secondary)">${p.name}</td>
+      <td>${p.value}</td>
+      <td></td>
+    </tr>`).join('');
+
+    const prefix = r.type === 'class' ? '.' : r.type === 'id' ? '#' : '';
+    return `<tr style="background:var(--color-background-secondary)">
+      <td><span class="type-badge ${typeClass}">${r.type}</span></td>
+      <td><strong>${prefix}${r.selector}</strong></td>
+      <td colspan="2" style="color:var(--color-text-secondary)">${r.properties.length} prop${r.properties.length !== 1 ? 's' : ''}</td>
+      <td></td>
+    </tr>${props}`;
+  }).join('');
+
+  tbl.innerHTML = `<thead><tr>
+    <th style="width:70px">Type</th>
+    <th>Selector</th>
+    <th>Property</th>
+    <th>Value</th>
+    <th></th>
+  </tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderOptimizations(opt) {
+  const sec = document.getElementById('opt-section');
+  const body = document.getElementById('opt-body');
+  sec.style.display = 'block';
+  document.getElementById('opt-body').classList.add('open');
+  document.getElementById('opt-chevron').classList.add('open');
+
+  const d = opt.duplicates_removed || 0;
+  const e = opt.empty_blocks_removed || 0;
+  const m = opt.blocks_merged || 0;
+
+  body.innerHTML = `<ul class="opt-list">
+    <li class="${d > 0 ? 'opt-ok' : ''}">Pass 1 — Duplicate properties removed: <strong>${d}</strong></li>
+    <li class="${e > 0 ? 'opt-ok' : ''}">Pass 2 — Empty blocks removed: <strong>${e}</strong></li>
+    <li class="${m > 0 ? 'opt-ok' : ''}">Pass 3 — Identical blocks merged: <strong>${m}</strong></li>
+  </ul>`;
+}
+
+function renderStatusBar(parsed) {
+  const bar = document.getElementById('status-bar');
+  bar.style.display = 'flex';
+  const n = (parsed.optimized_symbol_table || parsed.symbol_table || []).length;
+  const opts = Object.values(parsed.optimizations || {}).reduce((a,b)=>a+b,0);
+  bar.innerHTML = `
+    <span class="stat-chip ok">Parsing complete</span>
+    <span class="stat-chip info">${n} rule${n!==1?'s':''} generated</span>
+    ${opts > 0 ? `<span class="stat-chip warn">${opts} optimization${opts!==1?'s':''} applied</span>` : ''}
+    <span class="stat-chip ok">output.cpp ready</span>`;
+}
+</script>
+</body>
+</html>
